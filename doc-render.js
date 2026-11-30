@@ -190,14 +190,14 @@ async function renderInvoicePdf(data, logoPath = DEFAULT_LOGO_PATH) {
         // Skip the bold name line when the address itself already starts with
         // it (common in real address data) -- avoids printing it twice.
         // The Customer field can hold several names as "Name A / Name B" -- one
-        // bold line each.
+        // line each. Nothing in the address box is bold.
         const shownClubs = String(club || '').split(' / ').map((s) => s.trim()).filter(Boolean)
           .filter((c) => !addrLines[0] || addrLines[0].trim().toLowerCase() !== c.toLowerCase());
         const boxH = 24 + shownClubs.length * 12 + Math.max(addrLines.length, 1) * 12;
         band('SHIPPING / BILLING ADDRESS', y, boxH);
         let ly = y + 22;
         shownClubs.forEach((c) => {
-          doc.fontSize(9).font('Helvetica-Bold').text(c, margin + 8, ly, { width: contentW - 16 });
+          doc.fontSize(9).font('Helvetica').text(c, margin + 8, ly, { width: contentW - 16 });
           ly += 12;
         });
         doc.fontSize(9).font('Helvetica');
