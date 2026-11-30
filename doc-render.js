@@ -88,7 +88,7 @@ async function renderInvoicePdf(data, logoPath = DEFAULT_LOGO_PATH) {
     line_items = [], subtotal = 0, embroidery, art_setup, strike_embroidery = true, strike_art = true,
     shipping = 0, strike_shipping = false, sample_reimbursement = null,
     custom_label = null, rush_fee = null, payment_terms = '', total = 0,
-    commission = null, sales_tax = null
+    commission = null, sales_tax = null, customer_email = ''
   } = data;
 
   return await new Promise((resolve, reject) => {
@@ -162,6 +162,10 @@ async function renderInvoicePdf(data, logoPath = DEFAULT_LOGO_PATH) {
       const hasAddress = address && address.trim();
       const hasShipping = hasAddress && shipping_address && shipping_address.trim() && shipping_address.trim() !== address.trim();
       const primaryAddress = hasShipping ? address : (address || shipping_address);
+      // The customer's email (one or several, comma/semicolon separated) prints under the billing
+      // address -- on its own lines, after the phone number -- whenever there is an address to put it under.
+      const emailLines = String(customer_email || '').split(/[,;]+/).map((e) => e.trim()).filter(Boolean);
+      const withEmail = (lines) => (lines.length ? lines.concat(emailLines) : lines);
 
       // Two different addresses: ONE box, shipping on the left and billing on the right, under one
       // black bar (same half-way divider as the Ship By / Payment row below). One address only: the
@@ -169,7 +173,7 @@ async function renderInvoicePdf(data, logoPath = DEFAULT_LOGO_PATH) {
       if (hasShipping) {
         const colW = contentW / 2;
         const shipLines = addressLines(shipping_address);
-        const billLines = addressLines(address);
+        const billLines = withEmail(addressLines(address));
         const lineH = (t) => Math.max(12, doc.font('Helvetica').fontSize(9).heightOfString(t || ' ', { width: colW - 16 }) + 1);
         const colH = (lines) => lines.reduce((h, t) => h + lineH(t), 0);
         const boxH = 24 + Math.max(colH(shipLines), colH(billLines), 12);
@@ -186,8 +190,8 @@ async function renderInvoicePdf(data, logoPath = DEFAULT_LOGO_PATH) {
         });
         y += boxH + GAP;
       } else {
-        const addrLines = addressLines(primaryAddress);
-        // Skip the bold name line when the address itself already starts with
+        const addrLines = withEmail(addressLines(primaryAddress));
+        // Skip the name line when the address itself already starts with
         // it (common in real address data) -- avoids printing it twice.
         // The Customer field can hold several names as "Name A / Name B" -- one
         // line each. Nothing in the address box is bold.

@@ -44,6 +44,12 @@ const base = {
     assert.strictEqual(pages(b), 1, 'payment variants stay on one page');
   }
 
+  // Customer email(s) print under the billing / combined address and keep a normal order on one page.
+  const withEmails = await renderInvoicePdf({ ...base, customer_email: 'ruth@memphiscc.org, ap@memphiscc.org', line_items: [item(1), item(2)] });
+  assert.strictEqual(pages(withEmails), 1, 'emails under the address keep a normal order on one page');
+  const twoAddrEmail = await renderInvoicePdf({ ...base, customer_email: 'service@golfdrawn.com', shipping_address: 'Other Place\n2 Side St\nCity, GA 30001', line_items: [item(1), item(2)] });
+  assert.strictEqual(pages(twoAddrEmail), 1, 'email under the billing column, still one page');
+
   // Legacy / sparse data: no order number, no date, no products must not throw.
   await renderInvoicePdf({ line_items: [] });
   await renderInvoicePdf({ ...base, order_number: '', invoice_date: '', ship_date: '', line_items: [item(1, { quantity: 0, price: 0, amount: 0, orig_price: null })] });
