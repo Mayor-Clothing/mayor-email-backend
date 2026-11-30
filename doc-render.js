@@ -117,7 +117,7 @@ async function renderInvoicePdf(data, logoPath = DEFAULT_LOGO_PATH) {
       // its left, so it's nudged left to line the lettering up with the address
       // below. Falls back to the plain word if the file can't be read.
       try {
-        doc.image(logoPath, margin - 14, margin - 10, { fit: [130, 45] });
+        doc.image(logoPath, margin - 12, margin - 3, { fit: [110, 38] });   // bottom stays at margin+34, same gap to the address
       } catch (e) {
         doc.fontSize(15).font('Helvetica-Bold').fillColor(INK)
            .text('MAYOR', margin, hy, { characterSpacing: 1 });
