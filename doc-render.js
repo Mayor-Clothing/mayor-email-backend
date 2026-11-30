@@ -130,7 +130,9 @@ async function renderInvoicePdf(data, logoPath = DEFAULT_LOGO_PATH) {
       hy += 11;
       doc.text('Atlanta, GA 30307', margin, hy);
       hy += 11;
-      doc.text('339-206-2111  |  mayor@mayorclothing.com', margin, hy);
+      doc.text('339-206-2111', margin, hy);
+      hy += 11;
+      doc.text('mayor@mayorclothing.com', margin, hy);
 
       const docTitle = data.type === 'confirmation' ? 'ORDER CONFIRMATION' : 'INVOICE';
       doc.fontSize(20).font('Helvetica-Bold').fillColor(INK)
@@ -148,7 +150,7 @@ async function renderInvoicePdf(data, logoPath = DEFAULT_LOGO_PATH) {
 
       // One spacing rule for the whole page: 14pt between every section.
       const GAP = 14;
-      let y = margin + 79 + GAP;
+      let y = margin + 90 + GAP;   // letterhead is five lines: street, suite, city, phone, email
 
       // ── Helper: a full-width box with a dark banded header label ──
       const band = (label, boxY, h) => {
@@ -340,7 +342,7 @@ async function renderInvoicePdf(data, logoPath = DEFAULT_LOGO_PATH) {
       const leftBoxH = termsH + 28;
       const docWord = data.type === 'confirmation' ? 'order confirmation' : 'invoice';
       const closingText = `If you have any questions about this ${docWord}, please contact Matt Bartini at 339-206-2111 or mayor@mayorclothing.com`;
-      const closeH = doc.font('Helvetica').fontSize(9).heightOfString(closingText, { width: contentW - 80, align: 'center' });
+      const closeH = doc.font('Helvetica').fontSize(9).heightOfString(closingText, { width: contentW, align: 'center' });   // full width: fits on one line
 
       // Height of everything that follows the product table: totals, payment terms, closing line.
       const tailH = totalsBoxH + GAP + leftBoxH + GAP + closeH;
@@ -517,7 +519,7 @@ async function renderInvoicePdf(data, logoPath = DEFAULT_LOGO_PATH) {
       // ── Closing line under the boxes (replaces the old page-bottom footer): who to contact ──
       const closeY = termsY + leftBoxH + GAP;
       doc.fontSize(9).font('Helvetica').fillColor(INK)
-         .text(closingText, margin + 40, closeY, { width: contentW - 80, align: 'center' });
+         .text(closingText, margin, closeY, { width: contentW, align: 'center' });
 
       doc.end();
     } catch (e) {
